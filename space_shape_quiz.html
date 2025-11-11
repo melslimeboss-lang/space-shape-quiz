@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧩 Grade 5 Space and Shape Adventure Quiz</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: linear-gradient(to bottom, #87CEEB, #98FB98); text-align: center; margin: 0; padding: 20px; }
+        #quiz { max-width: 700px; margin: auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        h1 { color: #4CAF50; }
+        #instructions { font-size: 18px; color: #333; margin-bottom: 20px; }
+        #timer { font-size: 28px; font-weight: bold; color: #FF4500; margin: 20px 0; }
+        #question { font-size: 22px; margin: 20px 0; color: #2E7D32; }
+        .option { display: block; margin: 15px auto; padding: 15px; width: 80%; background: #E3F2FD; border: 2px solid #2196F3; border-radius: 10px; cursor: pointer; transition: all 0.3s; font-size: 16px; }
+        .option:hover { background: #BBDEFB; transform: scale(1.05); }
+        .option.selected { background: #4CAF50; color: white; }
+        #next { background: #FF9800; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 10px; cursor: pointer; margin-top: 20px; }
+        #next:hover { background: #F57C00; }
+        #score { font-size: 40px; color: #4CAF50; }
+        #end { animation: fadeIn 1s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        button { background: #4CAF50; color: white; border: none; padding: 15px 30px; font-size: 20px; border-radius: 10px; cursor: pointer; margin: 10px; }
+        button:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+    <div id="quiz">
+        <h1>🧩 Space and Shape Adventure! Grade 5</h1>
+        <p id="instructions">Welcome! Test your knowledge on 2D/3D shapes, angles, symmetry, and transformations. 15 questions, 30 minutes (timer starts automatically). Each correct: 2 points (total 30). Play solo or team (take turns). Select answer, click 'Next'. Good luck! 🚀</p>
+        <button onclick="startQuiz()">START QUIZ ⏱️</button>
+
+        <div id="game" style="display:none;">
+            <div id="timer">30:00</div>
+            <div id="question"></div>
+            <div id="options"></div>
+            <button id="next" onclick="nextQuestion()" style="display:none;">Next ➡️</button>
+        </div>
+
+        <div id="end" style="display:none;">
+            <h2>Your Score: <span id="score"></span>/30 🎯</h2>
+            <p id="feedback"></p>
+            <button onclick="restart()">Play Again 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 1800; // 30 min
+        let timerId;
+        let currentQ = 0;
+        let score = 0;
+        let selected = -1;
+        const questions = [
+            { q: "Which shape has 4 equal sides and 4 right angles?", options: ["Rectangle", "Square", "Rhombus", "Trapezium"], correct: 1 },
+            { q: "How many lines of symmetry does an equilateral triangle have?", options: ["1", "2", "3", "4"], correct: 2 },
+            { q: "A 3D shape with 2 flat circular faces and a curved surface is:", options: ["Cube", "Cone", "Cylinder", "Sphere"], correct: 2 },
+            { q: "Which transformation involves SLIDING a shape without changing size?", options: ["Rotation", "Reflection", "Translation", "Enlargement"], correct: 2 },
+            { q: "An angle smaller than 90° (right angle) is:", options: ["Obtuse", "Straight", "Acute", "Reflex"], correct: 2 },
+            { q: "A regular polygon with 8 sides is called:", options: ["Hexagon", "Heptagon", "Octagon", "Pentagon"], correct: 2 },
+            { q: "How many faces does a cube have?", options: ["4", "6", "8", "12"], correct: 1 },
+            { q: "The order of rotational symmetry for a square is:", options: ["1", "2", "4", "Infinite"], correct: 2 },
+            { q: "How many vertices does a square-based pyramid have?", options: ["4", "5", "6", "8"], correct: 1 },
+            { q: "Reflection is like:", options: ["Sliding", "Turning", "Flipping over a mirror line", "Making bigger"], correct: 2 },
+            { q: "A reflex angle measures:", options: ["Less than 90°", "90°", "More than 180°", "Exactly 180°"], correct: 2 },
+            { q: "Which shape has NO straight sides?", options: ["Triangle", "Pentagon", "Circle", "Square"], correct: 2 },
+            { q: "A prism has two:", options: ["Pointed ends", "Curved bases", "Identical parallel ends", "No edges"], correct: 2 },
+            { q: "Enlargement changes the shape's:", options: ["Size only (similar)", "Shape completely", "Position only", "Orientation only"], correct: 0 },
+            { q: "How many edges does a rectangular prism have?", options: ["6", "8", "12", "24"], correct: 2 }
+        ];
+
+        function startQuiz() {
+            document.getElementById('instructions').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            timerId = setInterval(updateTimer, 1000);
+            currentQ = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+            if (timeLeft <= 0) endQuiz();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('question').innerHTML = `<h3>Q${currentQ + 1}: ${q.q}</h3>`;
+            let optsHtml = '';
+            q.options.forEach((opt, idx) => {
+                optsHtml += `<div class="option" onclick="selectAnswer(${idx})">${opt}</div>`;
+            });
+            document.getElementById('options').innerHTML = optsHtml;
+            selected = -1;
+            document.getElementById('next').style.display = 'none';
+        }
+
+        function selectAnswer(idx) {
+            document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+            document.querySelectorAll('.option')[idx].classList.add('selected');
+            selected = idx;
+            document.getElementById('next').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            if (selected === questions[currentQ].correct) score += 2;
+            currentQ++;
+            if (currentQ < questions.length) {
+                showQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            clearInterval(timerId);
+            document.getElementById('game').style.display = 'none';
+            document.getElementById('end').style.display = 'block';
+            document.getElementById('score').textContent = score;
+            const percent = (score / 30) * 100;
+            let fb = '';
+            if (percent >= 80) fb = '🏆 Excellent! You are a Space Shape Master! 🌟';
+            else if (percent >= 60) fb = '👍 Good job! Keep practising shapes! 📐';
+            else fb = '📚 Great effort! Review 2D/3D properties and try again! 💪';
+            document.getElementById('feedback').textContent = fb;
+        }
+
+        function restart() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
